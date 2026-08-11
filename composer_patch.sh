@@ -24,15 +24,16 @@
 #             # ... edytuj ViesMod.php ...
 #
 #   Krok 2. Wygeneruj patch:
-#             ../inne_skrypty/composer_patch//composer_patch.sh.sh \
+#             ../inne_skrypty/composer_patch/composer_patch.sh.sh \
 #                 vendor/geissweb/module-euvat/Validator/Vies.php \
 #                 vendor/geissweb/module-euvat/Validator/ViesMod.php \
 #                 fix-vat.patch
 #
 #   Lub w jednej linii:
-#             ../inne_skrypty/composer_patch//composer_patch.sh.sh vendor/geissweb/module-euvat/Validator/Vies.php vendor/geissweb/module-euvat/Validator/ViesMod.php test.patch
+#             ../inne_skrypty/composer_patch/composer_patch.sh.sh vendor/geissweb/module-euvat/Validator/Vies.php vendor/geissweb/module-euvat/Validator/ViesMod.php test.patch
 #
-#   Krok 3. Skrypt wyświetli ścieżkę bezwzględną pliku oraz gotowy wpis do composer.json:
+#   Krok 3. Skrypt wyświetli ścieżkę bezwzględną pliku, gotowy wpis do composer.json
+#           i automatycznie dopisze go do sekcji extra.patches w composer.json projektu:
 #             "patch": "/bezwzględna/ścieżka/do/patches/composer/geissweb/euvat/fix-vat.patch"
 #
 #             add to composer.json "geissweb/module-euvat": {
@@ -144,3 +145,29 @@ echo ""
 echo "add to composer.json \"${PKG_NAME}\": {"
 echo "    \"\": \"${PATCH_FILE}\""
 echo "}"
+
+# Add entry to project's composer.json
+if [ -f "composer.json" ]; then
+    _PKG="$PKG_NAME" _PATCH="$PATCH_FILE" python3 - <<'PYEOF'
+import json, os, sys
+
+pkg   = os.environ['_PKG']
+patch = os.environ['_PATCH']
+
+with open('composer.json', 'r', encoding='utf-8') as f:
+    data = json.load(f)
+
+data.setdefault('extra', {})
+data['extra'].setdefault('patches', {})
+data['extra']['patches'].setdefault(pkg, {})[''] = patch
+
+with open('composer.json', 'w', encoding='utf-8') as f:
+    json.dump(data, f, indent=4, ensure_ascii=False)
+    f.write('\n')
+
+print(f"\nZaktualizowano composer.json — dodano wpis dla {pkg}.")
+PYEOF
+else
+    echo ""
+    echo "Uwaga: brak composer.json w bieżącym katalogu, pominięto aktualizację."
+fi
