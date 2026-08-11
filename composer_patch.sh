@@ -9,7 +9,7 @@
 # ──────────────────────────────────────────────────────────────
 # UŻYCIE (uruchamiać z głównego katalogu projektu Magento):
 #
-#   ../inne_skrypty/composer_patch.sh <fileOrg> <fileMod> <nazwa.patch>
+#   ../inne_skrypty/composer_patch/inne_skrypty/composer_patch.sh.sh <fileOrg> <fileMod> <nazwa.patch>
 #
 #   fileOrg     - ścieżka do oryginalnego pliku z vendor/ (niezmienionego)
 #   fileMod     - ścieżka do zmodyfikowanej wersji pliku
@@ -24,16 +24,18 @@
 #             # ... edytuj ViesMod.php ...
 #
 #   Krok 2. Wygeneruj patch:
-#             ../inne_skrypty/composer_patch.sh \
+#             ../inne_skrypty/composer_patch//composer_patch.sh.sh \
 #                 vendor/geissweb/module-euvat/Validator/Vies.php \
 #                 vendor/geissweb/module-euvat/Validator/ViesMod.php \
 #                 fix-vat.patch
 #
 #   Lub w jednej linii:
-#             ../inne_skrypty/composer_patch.sh vendor/geissweb/module-euvat/Validator/Vies.php vendor/geissweb/module-euvat/Validator/ViesMod.php test.patch
+#             ../inne_skrypty/composer_patch//composer_patch.sh.sh vendor/geissweb/module-euvat/Validator/Vies.php vendor/geissweb/module-euvat/Validator/ViesMod.php test.patch
 #
-#   Krok 3. Skrypt wyświetli ścieżkę pliku i gotowy wpis do composer.json:
-#             "geissweb/module-euvat": {
+#   Krok 3. Skrypt wyświetli ścieżkę bezwzględną pliku oraz gotowy wpis do composer.json:
+#             "patch": "/bezwzględna/ścieżka/do/patches/composer/geissweb/euvat/fix-vat.patch"
+#
+#             add to composer.json "geissweb/module-euvat": {
 #                 "": "patches/composer/geissweb/euvat/fix-vat.patch"
 #             }
 #
@@ -58,7 +60,7 @@ if [ "$#" -ne 3 ]; then
     echo "     vendor/geissweb/module-euvat/Validator/ViesMod.php \\"
     echo "     fix-vat.patch"
     echo ""
-    echo "Szczegóły: patrz komentarz na górze pliku lub README."
+    echo "Szczegóły: patrz komentarz na górze pliku."
     exit 1
 fi
 
